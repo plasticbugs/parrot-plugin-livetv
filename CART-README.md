@@ -4,8 +4,9 @@ Plays a web page's video on your ColecoVision. An app called PTV runs on a
 Mac or a Windows PC, turns the video into pictures and sound the ColecoVision
 can show, and sends them to the cart over Wi-Fi.
 
-This is an early version. It has played well on a real ColecoVision. The
-guide is newer, and has only been tried on a computer so far.
+This is an early version. An earlier build played well on a real
+ColecoVision. This one and its guide have only been tried on a computer so
+far.
 
 ## What you need
 
