@@ -91,7 +91,7 @@ turns one into a picture.
 
 ## Trying the plugin without PTV
 
-    python3 test/livetv/server.py --host YOUR_ADDRESS --ptv LIVETV.PTV
+    python3 test/livetv/server.py --host YOUR_ADDRESS --ptv PARROTTV.PTV
 
 Put the file on the SD card and open it. There are twelve channels of test
 pictures, each with a tone that changes ten times a second.

@@ -600,7 +600,7 @@ static const char *net_words(void) {       // what the adapter lacks, NULL when 
 }
 static void trouble(const char *what) {
     cvnet_job_t j;
-    if (cvnet_job(&j) == CVNET_E_ADAPTER && (j.http == 403 || j.http == 404)) what = "The computer refused: a new LIVETV.PTV?";
+    if (cvnet_job(&j) == CVNET_E_ADAPTER && (j.http == 403 || j.http == 404)) what = "Refused: save a new PARROTTV.PTV";
     tv.state = TV_WAIT;
     tv.t_retry = time_us_32();
     tv.retunes++;
@@ -796,7 +796,7 @@ static void controls(uint32_t now) {
 }
 
 // ---- the start -----------------------------------------------------------------------------------
-static bool open_ptv(void) {               // LIVETV.PTV: the computer's address, http://...
+static bool open_ptv(void) {               // PARROTTV.PTV: the computer's address, http://...
     static fs_t fs;
     static fs_file_t f;
     static uint8_t sec[512];
@@ -867,7 +867,7 @@ int main(void) {
     ht_unperm_init(&ht_u, addr_line);
     if (cvl_light_off(CVL_BLOCK)) led_bit = 0;
     if (!psr_init()) to_menu("The cart's PSRAM isn't answering");
-    if (!open_ptv()) to_menu("Open LIVETV.PTV from the card");
+    if (!open_ptv()) to_menu("Open PARROTTV.PTV from the card");
     cvusb_start();
     cvusb_host_now();
     add_repeating_timer_us(-WATCH_US, watch_cb, NULL, &watch_timer);

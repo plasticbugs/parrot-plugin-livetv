@@ -330,7 +330,7 @@ int main(int argc, char **argv) {
     cvl_t *b = CVL_BLOCK;
     b->magic = CVL_LAUNCH; b->api = CVL_API; b->seq = 1;
     strcpy(b->plugin, "parrotcart.livetv");
-    strcpy(b->path, "/Live TV/LIVETV.PTV");
+    strcpy(b->path, "/Live TV/PARROTTV.PTV");
     cvl_seal(b);
     return livetv_main();
 }

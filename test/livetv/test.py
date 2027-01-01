@@ -6,7 +6,7 @@ Wi-Fi adapter's model and the test server (server.py), in real time.
               the server sent comes out of the console, in order
     channels  the stick, the keypad, a number that isn't there, the picture's
               color and size, the guide
-    away      the computer stops sending, is gone for a while, and is back
+    away      the computer stops sending, is gone for a while, and is back. And it refuses the cart
     menu      the way back to the menu: the controllers', with the cart missing
               the console's first 3 starts (MISS), and RESET, seen and missed
 
@@ -38,11 +38,11 @@ def check(good, say):
 
 class Run:
     """the console for so many seconds; at: {second: what to do then, on this side}"""
-    def __init__(self, name, secs, events, at=None, env=None):
+    def __init__(self, name, secs, events, at=None, env=None, ptv=None):
         tv = self.tv = srv.Server()
         tv.start()
         self.base = os.path.join(out, name)
-        with open(self.base + ".PTV", "w") as f: f.write(tv.url + "\n")
+        with open(self.base + ".PTV", "w") as f: f.write(tv.url + "\n" if ptv is None else ptv(tv.url))
         with tempfile.TemporaryDirectory(prefix="ltv") as tmp:     # (a socket's path has to be short)
             sock = os.path.join(tmp, "s")
             wifi = subprocess.Popen([os.path.join(build, "parrotwifi-model"), "--socket", sock, "--online", "ParrotNet", "--join-ms", "300",
@@ -187,6 +187,13 @@ elif what == "away":
     check(len(plays) == 2 and 32 < plays[1] < 42, "back at 32 s, playing again at %s s" % plays[1:])
     check(still(r.vram(44), 2, 0, 1), "the picture is whole again")
     print("  " + r.line)
+    # an address file from before a new pairing code, and one with no address in it
+    r = Run("refused", 8, "6:snap", ptv=lambda url: url[:-1] + "x\n")
+    r.healthy()
+    check(any(s[2] == "Refused: save a new PARROTTV.PTV" for s in r.states) and not r.tv.asked, "an old code: \"Refused: save a new PARROTTV.PTV\"")
+    r.shot(6, "refused")
+    r = Run("nofile", 5, "", ptv=lambda url: "")
+    check("back to the menu: Open PARROTTV.PTV from the card" in r.log, "no address: the menu, with \"Open PARROTTV.PTV from the card\"")
 elif what == "menu":
     r = Run("menu", 30, "5:menu", env={"MISS": "3"})
     r.healthy()

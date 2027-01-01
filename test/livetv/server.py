@@ -2,7 +2,7 @@
 """server.py -- a small Live TV server for the tests: twelve channels of test
 pictures and tones, made here (no films). Python's standard library only.
 
-    python3 test/livetv/server.py [--host 127.0.0.1] [--port 8111] [--ptv LIVETV.PTV]
+    python3 test/livetv/server.py [--host 127.0.0.1] [--port 8111] [--ptv PARROTTV.PTV]
 
 It answers as PROTOCOL.md says: /tv/lineup, /tv/guide and /tv/play/N. With
 --host (this computer's address at home) and --ptv it works with a real cart
@@ -21,11 +21,12 @@ import math
 import os
 import socket
 import threading
+import time
 
 CODE = "0123456789"                        # the address's pairing code (a real one is made up by the app)
 RATE = 3579545 / 614 * 2                   # samples a second
 PACKETS = 580                              # a bank's
-SILENT = 0xE4                              # a write to the noise channel, which is off
+PACE, AHEAD = 0.097, 120                   # seconds for a bank (the cart takes 0.0995), banks sent at once
 HERE = os.path.dirname(os.path.abspath(__file__))
 AMP = json.load(open(os.path.join(HERE, "../../tools/ladder.json")))["amp"]
 COLORS = ["Color", "Black and white"]
@@ -259,7 +260,11 @@ class Server:
                 h = b"PCTS" + bytes((2, 0)) + dial.to_bytes(2, "little") + (1500).to_bytes(2, "little") + text(on or name, 54) + text("", 54) + text(words, 26)
                 self.say(200, h.ljust(512, b"\0"), stream=True)
                 show = Show(dial, tv.color, tv.size)
+                t0 = time.monotonic()
                 while True:
+                    # 12 s ahead and no more, a little faster than the cart plays: this computer's network
+                    # may hold megabytes, and a server that's gone would go on playing from there
+                    time.sleep(max(0, t0 + (show.n - AHEAD) * PACE - time.monotonic()))
                     b = show.bank()
                     self.wfile.write(b"B\0" + len(b).to_bytes(2, "little") + b)
 
